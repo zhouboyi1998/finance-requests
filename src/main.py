@@ -11,6 +11,7 @@ from datetime import datetime
 from crawler.cls_crawler import ClsCrawler
 from crawler.eastmoney_crawler import EastmoneyCrawler
 from crawler.sina_finance_crawler import SinaFinanceCrawler
+from crawler.ths_crawler import ThsCrawler
 
 
 class NewsCrawlerManager:
@@ -22,6 +23,7 @@ class NewsCrawlerManager:
             'cls_news': ClsCrawler(),
             'sina_finance_news': SinaFinanceCrawler(),
             'eastmoney_news': EastmoneyCrawler(),
+            'ths_news': ThsCrawler(),
         }
 
     def crawl_and_save(self, hours=12):
