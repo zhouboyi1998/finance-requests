@@ -26,19 +26,49 @@ class NewsCrawlerManager:
             'ths_news': ThsCrawler(),
         }
 
-    def crawl_and_save(self, hours=12):
+    def crawl_and_save(self, hours=12, sources=None):
         """
-        爬取所有新闻源并分别保存
+        爬取指定新闻源并分别保存
         
         Args:
             hours: 获取多少小时内的新闻，默认12小时
+            sources: 指定要爬取的新闻源列表，None表示爬取所有
+                    可选值: 'cls', 'sina_finance', 'eastmoney', 'ths'
         """
         print("开始爬取财经新闻...")
         print("=" * 50)
 
+        # 确定要爬取的新闻源
+        if sources is None:
+            # 爬取所有新闻源
+            target_crawlers = self.crawlers
+            print(f"爬取模式: 全部新闻源 ({len(target_crawlers)}个)")
+        else:
+            # 根据指定的sources过滤新闻源
+            target_crawlers = {}
+            for source in sources:
+                # 将简写转换为完整的key
+                source_map = {
+                    'cls': 'cls_news',
+                    'sina_finance': 'sina_finance_news',
+                    'eastmoney': 'eastmoney_news',
+                    'ths': 'ths_news'
+                }
+                key = source_map.get(source.lower(), source)
+                if key in self.crawlers:
+                    target_crawlers[key] = self.crawlers[key]
+                else:
+                    print(f"警告: 未知的新闻源 '{source}'，已跳过")
+
+            if not target_crawlers:
+                print("错误: 没有指定有效的新闻源")
+                return
+
+            print(f"爬取模式: 指定新闻源 ({len(target_crawlers)}个) - {', '.join(sources)}")
+
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
 
-        for source_key, crawler in self.crawlers.items():
+        for source_key, crawler in target_crawlers.items():
             try:
                 print(f"\n正在爬取{crawler.source_name}新闻...")
 
@@ -68,10 +98,22 @@ class NewsCrawlerManager:
 
 def main():
     """主函数"""
+    # 在这里指定要爬取的新闻源
+    # 可选值: ['cls', 'sina_finance', 'eastmoney', 'ths'] 或 None(全部)
+    # 示例1: 只爬取财联社和同花顺
+    # sources = ['cls', 'ths']
+    # 示例2: 只爬取新浪财经
+    # sources = ['sina_finance']
+    # 示例3: 不指定，默认爬取所有
+    sources = None
+
+    # 指定爬取多少小时内的新闻
+    hours = 12
+
     manager = NewsCrawlerManager()
 
     try:
-        manager.crawl_and_save(hours=12)
+        manager.crawl_and_save(hours=hours, sources=sources)
     except KeyboardInterrupt:
         print("\n用户中断爬取")
     except Exception as e:
